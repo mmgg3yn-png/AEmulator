@@ -37,6 +37,10 @@ jobs:
         env:
           NDK: ${{ steps.ndk.outputs.path }}
         run: sh native/arm32-host/build-gl.sh "$RUNNER_TEMP/arm32-host"
+      - name: Build ARM32-host Binder64 daemon prototype
+        env:
+          NDK: ${{ steps.ndk.outputs.path }}
+        run: sh native/arm32-host/build-binder64.sh "$RUNNER_TEMP/arm32-host"
       - name: Verify every produced ELF is ARM32
         env:
           NDK: ${{ steps.ndk.outputs.path }}
