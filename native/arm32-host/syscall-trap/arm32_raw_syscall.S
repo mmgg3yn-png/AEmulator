@@ -4,6 +4,7 @@
 .align 2
 
 /* The seccomp filter allows svc only from this small trampoline. */
+.global aemu32_raw_syscall6
 .global aemu32_raw_syscall_begin
 .global aemu32_raw_syscall_end
 .type aemu32_raw_syscall6, %function
