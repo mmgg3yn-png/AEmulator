@@ -150,6 +150,7 @@ class GuestVm(val ctx: Context, val img: GuestImage) {
         log("image \"${img.name}\": recovery mode")
         if (!RecoveryImage.installed(paths)) error("this firmware has no recovery installed")
         val is64 = RecoveryImage.isElf64(paths)
+        HostAbi.requireSupported(paths, if (is64) Engine.N64 else Engine.KK, if (is64) "arm64-v8a" else "armeabi-v7a")
         val qemu = paths.nativeBin(if (is64) kernel.runner else Engine.KK.qemu)
         if (!is64 && !(img.settings.native32 && CpuInfo.hasAArch32) && !qemu.canExecute()) error("translator ${Engine.KK.qemu} is not executable")
         killLeftovers()
@@ -239,6 +240,7 @@ class GuestVm(val ctx: Context, val img: GuestImage) {
         runCatching { logFile.writeText("") }
         log("image \"${img.name}\": ${img.displayVersion}, ${img.skin}, engine ${engine.title}")
         if (!File(paths.root, "system/framework").isDirectory) error("firmware tree missing")
+        HostAbi.requireSupported(paths, engine, img.abi)
         val qemu = paths.nativeBin(if (engine == Engine.N64) kernel.runner else engine.qemu)
         if (!qemu.canExecute()) error("translator ${qemu.name} is not executable")
         if (engine == Engine.N64) log("· kernel ${kernel.tag} (${kernel.runner})")
