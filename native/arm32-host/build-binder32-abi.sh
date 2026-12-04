@@ -7,10 +7,19 @@ case "$(uname -s)" in Linux*) HOST_TAG=linux-x86_64 ;; Darwin*) HOST_TAG=darwin-
 BIN="$NDK/toolchains/llvm/prebuilt/$HOST_TAG/bin"
 OUT="${1:-$ROOT/build/arm32-host}"
 mkdir -p "$OUT"
-HOST_TEST="$OUT/binder32-abi-test-host"
-"${CC:-cc}" -std=c11 -Wall -Wextra -Werror -I"$ROOT/native/arm32-host/binder64" -o "$HOST_TEST" "$ROOT/native/arm32-host/binder64/binder32_abi_test.c"
-"$HOST_TEST"
-"$BIN/clang" --target=armv7a-linux-androideabi26 -march=armv7-a -std=c11 -Wall -Wextra -Werror -fPIE -pie -I"$ROOT/native/arm32-host/binder64" -o "$OUT/binder32-abi-test" "$ROOT/native/arm32-host/binder64/binder32_abi_test.c"
-"$BIN/llvm-readelf" -h "$OUT/binder32-abi-test" | grep -q 'ELF32'
-"$BIN/llvm-readelf" -h "$OUT/binder32-abi-test" | grep -q 'Machine:.*ARM'
-"$BIN/clang" --target=armv7a-linux-androideabi26 -march=armv7-a -std=c11 -Wall -Wextra -Werror -fPIE -pie -I"$ROOT/native/arm32-host/binder64" -o "$OUT/binder-uapi-matrix-test" "$ROOT/native/arm32-host/binder64/binder_uapi_matrix_test.c"\n"$BIN/llvm-readelf" -h "$OUT/binder-uapi-matrix-test" | grep -q "ELF32"\n"$BIN/llvm-readelf" -h "$OUT/binder-uapi-matrix-test" | grep -q "Machine:.*ARM"\necho "Binder32 UAPI layout and Binder32/Binder64 command compatibility matrix passed; ARM32 test ELFs verified."
+
+build_test() {
+    name="$1"
+    source="$2"
+    host="$OUT/$name-host"
+    arm="$OUT/$name"
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -I"$ROOT/native/arm32-host/binder64" -o "$host" "$ROOT/native/arm32-host/binder64/$source"
+    "$host"
+    "$BIN/clang" --target=armv7a-linux-androideabi26 -march=armv7-a -std=c11 -Wall -Wextra -Werror -fPIE -pie -I"$ROOT/native/arm32-host/binder64" -o "$arm" "$ROOT/native/arm32-host/binder64/$source"
+    "$BIN/llvm-readelf" -h "$arm" | grep -q 'ELF32'
+    "$BIN/llvm-readelf" -h "$arm" | grep -q 'Machine:.*ARM'
+}
+
+build_test binder32-abi-test binder32_abi_test.c
+build_test binder-uapi-matrix-test binder_uapi_matrix_test.c
+echo "Binder32 UAPI and Binder32/Binder64 command compatibility tests passed; ARM32 test ELFs verified."
