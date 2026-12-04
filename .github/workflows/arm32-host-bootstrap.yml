@@ -8,29 +8,48 @@ on:
     paths:
       - "native/arm32-host/**"
       - "native/hostjni/**"
+      - "native/glbridge/**"
       - ".github/workflows/arm32-host-bootstrap.yml"
 
 jobs:
-  build-arm32-bootstrap:
+  build-arm32-host:
     runs-on: ubuntu-latest
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare Android SDK tools
+      - name: Locate preinstalled Android NDK
+        id: ndk
+        shell: bash
         run: |
-          echo "$ANDROID_HOME/cmdline-tools/16.0/bin" >> "$GITHUB_PATH"
-          yes | "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --licenses
-      - name: Install Android NDK
-        run: "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --install "ndk;28.2.13676358"
-      - name: Build and verify ARM32 helper binaries
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ -n "${ANDROID_NDK_LATEST_HOME:-}" ] && [ -d "$ANDROID_NDK_LATEST_HOME" ]; then
+            NDK="$ANDROID_NDK_LATEST_HOME"
+          else
+            NDK="$(find "$SDK_ROOT/ndk" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -V | tail -n 1)"
+          fi
+          test -n "$NDK" && test -x "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+          echo "path=$NDK" >> "$GITHUB_OUTPUT"
+          echo "Using NDK: $NDK"
+      - name: Build ARM32 host JNI and launcher helpers
         env:
-          NDK: /usr/local/lib/android/sdk/ndk/28.2.13676358
+          NDK: ${{ steps.ndk.outputs.path }}
         run: sh native/arm32-host/build.sh "$RUNNER_TEMP/arm32-host"
-      - name: Upload verified bootstrap artifacts
+      - name: Build ARM32 GLES host renderer
+        env:
+          NDK: ${{ steps.ndk.outputs.path }}
+        run: sh native/arm32-host/build-gl.sh "$RUNNER_TEMP/arm32-host"
+      - name: Verify every produced ELF is ARM32
+        env:
+          NDK: ${{ steps.ndk.outputs.path }}
+        run: |
+          READELF="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          for f in "$RUNNER_TEMP"/arm32-host/*.so; do
+            echo "=== $f"
+            "$READELF" -h "$f" | grep -E 'Class:|Machine:'
+            "$READELF" -h "$f" | grep -q 'ELF32'
+            "$READELF" -h "$f" | grep -q 'Machine:.*ARM'
+          done
+      - name: Upload ARM32 host bootstrap artifacts
         uses: actions/upload-artifact@v4
         with:
           name: arm32-host-bootstrap
-          path: |
-            ${{ runner.temp }}/arm32-host/*
+          path: ${{ runner.temp }}/arm32-host/*
