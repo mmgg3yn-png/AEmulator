@@ -45,7 +45,7 @@ jobs:
         env:
           NDK: ${{ steps.ndk.outputs.path }}
         run: sh native/arm32-host/build-syscall-trap.sh "$RUNNER_TEMP/arm32-host"
-      - name: Verify every produced ELF is ARM32
+      - name: Validate Android Binder32 UAPI and ioctl ABI\n        env:\n          NDK: ${{ steps.ndk.outputs.path }}\n        run: sh native/arm32-host/build-binder32-abi.sh "$RUNNER_TEMP/arm32-host"\n      - name: Verify every produced ELF is ARM32
         env:
           NDK: ${{ steps.ndk.outputs.path }}
         run: |
