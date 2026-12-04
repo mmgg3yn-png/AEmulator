@@ -19,7 +19,7 @@ int main(void) {
         perror("aemu32_install_syscall_trap");
         return 2;
     }
-    int fd = open("/dev/null", O_RDONLY);
+    int fd = openat(AT_FDCWD, "/dev/null", O_RDONLY, 0);
     if (fd < 0) { perror("openat passthrough"); return 3; }
     close(fd);
     int rc = ioctl(-1, TEST_IOCTL, 0);
