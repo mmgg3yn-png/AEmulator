@@ -7,8 +7,9 @@
 extern "C" {
 #endif
 
-/* Linux ARM EABI syscall number for ioctl. */
+/* Linux ARM EABI syscall numbers. */
 #define AEMU32_NR_IOCTL 54
+#define AEMU32_NR_OPENAT 322
 #define AEMU32_SYSCALL_UNHANDLED ((long)0x7fffffffL)
 
 /*
@@ -18,8 +19,8 @@ extern "C" {
  */
 typedef long (*aemu32_syscall_hook_fn)(uint32_t nr, const uint32_t args[6]);
 
-/* Install a SIGSYS/seccomp hook for ARM EABI ioctl calls on the current thread. */
-int aemu32_install_ioctl_trap(aemu32_syscall_hook_fn hook);
+/* Install SIGSYS/seccomp interception for ARM EABI openat and ioctl on this thread. */
+int aemu32_install_syscall_trap(aemu32_syscall_hook_fn hook);
 
 #ifdef __cplusplus
 }
