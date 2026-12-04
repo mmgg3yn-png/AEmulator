@@ -1,0 +1,30 @@
+name: ARM32 host bootstrap
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arm32-engine-port
+    paths:
+      - "native/arm32-host/**"
+      - "native/hostjni/**"
+      - ".github/workflows/arm32-host-bootstrap.yml"
+
+jobs:
+  build-arm32-bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: android-actions/setup-android@v3
+      - name: Install Android NDK
+        run: sdkmanager "ndk;28.2.13676358"
+      - name: Build and verify ARM32 helper binaries
+        env:
+          NDK: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358
+        run: sh native/arm32-host/build.sh "$RUNNER_TEMP/arm32-host"
+      - name: Upload verified bootstrap artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: arm32-host-bootstrap
+          path: |
+            ${{ runner.temp }}/arm32-host/*
