@@ -41,7 +41,9 @@ The ABI matrix test now checks both layouts and proves these command streams
 are different. It also exposed and corrected two bad encodings in the initial
 32-bit helper: `BINDER_SET_CONTEXT_MGR` and `BINDER_THREAD_EXIT` are
 write-direction ioctls with a 4-byte argument, not no-argument ioctls.
-`BINDER_SET_CONTEXT_MGR_EXT` is size-dependent too.
+`BINDER_SET_CONTEXT_MGR_EXT` is size-dependent too. The UAPI protocol
+version is 7 when `BINDER_IPC_32BIT` is enabled (versus 8 for the default
+64-bit mode).
 
 This is a correctness guard, not an implementation of the missing guest shim.
 The ARM32 host ELF target does not determine the guest Binder UAPI. Before
