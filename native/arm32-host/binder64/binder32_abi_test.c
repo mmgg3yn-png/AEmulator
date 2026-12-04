@@ -10,6 +10,7 @@ int main(void) {
     assert(hi == UINT32_C(0xfedcba98));
     assert(aemu_binder32_join_u64(lo, hi) == original);
     assert(AEMU_BINDER32_VERSION == UINT32_C(0xc0046209));
+    assert(AEMU_BINDER32_VERSION_CURRENT == 7);
     assert(AEMU_BINDER32_WRITE_READ == UINT32_C(0xc0186201));
     assert(AEMU_BINDER32_SET_MAX_THREADS == UINT32_C(0x40046205));
     assert(AEMU_BINDER32_SET_CONTEXT_MGR == UINT32_C(0x40046207));
