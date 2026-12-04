@@ -25,6 +25,30 @@ A small library that only connects to the socket and sends HELLO can pass a tran
 - The guest build's Binder ABI configuration, including BINDER_IPC_32BIT if present.
 - A real ARM32 guest process/runtime entry point that can intercept syscalls, or a designed ARM32 equivalent of run64.c.
 
+
+## ABI compatibility correction (2026-12-04)
+
+The first Binder32 ABI helper was only a model of the `BINDER_IPC_32BIT`
+UAPI. It must not be interpreted as the ABI consumed by the API-37 daemon.
+The daemon and `native/guest64/37/bclient.c` currently use the 64-bit Binder
+command stream (`BINDER_WRITE_READ=0xc0306201`,
+`BC_TRANSACTION=0x40406300`, `BR_TRANSACTION=0x80407202`) and 64-bit
+transaction pointers/sizes. A true `BINDER_IPC_32BIT` stream instead has
+`BINDER_WRITE_READ=0xc0186201`, `BC_TRANSACTION=0x40286300`, and
+`BR_TRANSACTION=0x80287202`.
+
+The ABI matrix test now checks both layouts and proves these command streams
+are different. It also exposed and corrected two bad encodings in the initial
+32-bit helper: `BINDER_SET_CONTEXT_MGR` and `BINDER_THREAD_EXIT` are
+write-direction ioctls with a 4-byte argument, not no-argument ioctls.
+`BINDER_SET_CONTEXT_MGR_EXT` is size-dependent too.
+
+This is a correctness guard, not an implementation of the missing guest shim.
+The ARM32 host ELF target does not determine the guest Binder UAPI. Before
+selecting the 32-bit or 64-bit mode, the guest image's Binder header/build
+configuration must be read. The API-37 daemon currently has no 32-bit command
+stream decoder, so a 32-bit Binder guest cannot use it directly.
+
 ## Current status
 
 - ARM32 host daemon: built and ELF-verified.
