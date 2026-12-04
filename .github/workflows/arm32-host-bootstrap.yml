@@ -13,14 +13,20 @@ on:
 jobs:
   build-arm32-bootstrap:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
-      - uses: android-actions/setup-android@v3
+      - name: Prepare Android SDK tools
+        run: |
+          echo "$ANDROID_HOME/cmdline-tools/16.0/bin" >> "$GITHUB_PATH"
+          yes | "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --licenses
       - name: Install Android NDK
-        run: sdkmanager "ndk;28.2.13676358"
+        run: "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --install "ndk;28.2.13676358"
       - name: Build and verify ARM32 helper binaries
         env:
-          NDK: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358
+          NDK: /usr/local/lib/android/sdk/ndk/28.2.13676358
         run: sh native/arm32-host/build.sh "$RUNNER_TEMP/arm32-host"
       - name: Upload verified bootstrap artifacts
         uses: actions/upload-artifact@v4
