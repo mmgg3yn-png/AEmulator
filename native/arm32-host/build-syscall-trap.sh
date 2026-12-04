@@ -17,6 +17,7 @@ COMMON="--target=armv7a-linux-androideabi26 -march=armv7-a -mthumb -O2 -fno-omit
 "$CLANG" $COMMON -I"$ROOT/native/arm32-host/syscall-trap" \
   -o "$OUT/arm32-syscall-trap-test" \
   "$ROOT/native/arm32-host/syscall-trap/arm32_syscall_trap.c" \
+  "$ROOT/native/arm32-host/syscall-trap/arm32_raw_syscall.S" \
   "$ROOT/native/arm32-host/syscall-trap/arm32_syscall_test.c"
 "$STRIP" "$OUT/libaemu32trap.so"
 "$BIN/llvm-readelf" -h "$OUT/libaemu32trap.so" | grep -q 'ELF32'
