@@ -13,7 +13,9 @@ mkdir -p "$OUT"
 COMMON="--target=armv7a-linux-androideabi26 -march=armv7-a -mthumb -O2 -fno-omit-frame-pointer"
 "$CLANG" $COMMON -fPIC -shared -Wl,--no-undefined -Wl,-soname,libaemu32trap.so \
   -I"$ROOT/native/arm32-host/syscall-trap" \
-  -o "$OUT/libaemu32trap.so" "$ROOT/native/arm32-host/syscall-trap/arm32_syscall_trap.c"
+  -o "$OUT/libaemu32trap.so" \
+  "$ROOT/native/arm32-host/syscall-trap/arm32_syscall_trap.c" \
+  "$ROOT/native/arm32-host/syscall-trap/arm32_raw_syscall.S"
 "$CLANG" $COMMON -I"$ROOT/native/arm32-host/syscall-trap" \
   -o "$OUT/arm32-syscall-trap-test" \
   "$ROOT/native/arm32-host/syscall-trap/arm32_syscall_trap.c" \
@@ -24,4 +26,4 @@ COMMON="--target=armv7a-linux-androideabi26 -march=armv7-a -mthumb -O2 -fno-omit
 "$BIN/llvm-readelf" -h "$OUT/libaemu32trap.so" | grep -q 'Machine:.*ARM'
 "$BIN/llvm-readelf" -h "$OUT/arm32-syscall-trap-test" | grep -q 'ELF32'
 "$BIN/llvm-readelf" -h "$OUT/arm32-syscall-trap-test" | grep -q 'Machine:.*ARM'
-echo "Built ARM32 ioctl SIGSYS dispatcher and its on-device test."
+echo "Built ARM32 openat/ioctl SIGSYS dispatcher and its on-device test."
