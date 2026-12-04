@@ -11,7 +11,7 @@ This investigation found useful upstream material, but did **not** find a drop-i
 
 Upstream AEmulator contains `native/guest64/21/binderd.c` and `bproto.h`:
 - https://github.com/uxazu/AEmulator/blob/3b97ed585e484395c455aca7338d7ddcbf955d9f/native/guest64/21/binderd.c
-- https://github.com/uxazu/AEmulator/blob/3b97ed585e484395c455aca7338d7ddcbf955d9d9/native/guest64/21/bproto.h
+- https://github.com/uxazu/AEmulator/blob/3b97ed585e484395c455aca7338d7ddcbf955d9f/native/guest64/21/bproto.h
 
 The source is a userspace Binder implementation for the native64 guest path. Its wire structs and protocol are designed around 64-bit fields and the paired guest front-end in `bclient.c`. It is **not** the legacy KK daemon and cannot safely be renamed or dropped in as `libbinderd_kk.so`. A 32-bit-host port would need an explicit fixed-width wire ABI and matching guest-side protocol, then protocol-level tests.
 
