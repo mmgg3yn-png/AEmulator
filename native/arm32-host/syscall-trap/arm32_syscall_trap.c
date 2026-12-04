@@ -70,7 +70,7 @@ int aemu32_install_syscall_trap(aemu32_syscall_hook_fn hook) {
 
         /* The raw syscall trampoline is the only code allowed to issue passthrough syscalls. */
         BPF_STMT(BPF_LD | BPF_W | BPF_ABS, 12),
-        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, 0, 0, 2),
+        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, 0, 0, 4),
         BPF_STMT(BPF_LD | BPF_W | BPF_ABS, 8),
         BPF_JUMP(BPF_JMP | BPF_JGE | BPF_K, raw_begin, 0, 2),
         BPF_JUMP(BPF_JMP | BPF_JGE | BPF_K, raw_end, 1, 0),
