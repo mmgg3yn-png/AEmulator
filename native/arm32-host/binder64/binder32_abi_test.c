@@ -9,8 +9,6 @@ int main(void) {
     assert(lo == UINT32_C(0x76543210));
     assert(hi == UINT32_C(0xfedcba98));
     assert(aemu_binder32_join_u64(lo, hi) == original);
-
-    /* Linux _IOC encoding for the 32-bit Android Binder UAPI. */
     assert(AEMU_BINDER32_VERSION == UINT32_C(0xc0046209));
     assert(AEMU_BINDER32_WRITE_READ == UINT32_C(0xc0186201));
     assert(AEMU_BINDER32_SET_MAX_THREADS == UINT32_C(0x40046205));
