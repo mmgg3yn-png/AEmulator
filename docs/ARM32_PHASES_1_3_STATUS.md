@@ -3,31 +3,28 @@
 Branch: `arm32-engine-port`
 
 ## Phase 1 — Repository and host-binary audit
-
-Completed as an audit, not as an implementation. The repository currently packages its engine host executables under `arm64-v8a`. The Android 5+ / GSI runtime is AArch64-native. ARMv7 guest HAL/shim outputs in `native/build_all.py` are guest-side artifacts and cannot be reused as ARM32 host executables.
+Completed. The existing engine host binaries are packaged under `arm64-v8a`. The ARMv7 files produced by the original guest shim build are guest-side components, not a complete ARM32 Android host runtime.
 
 ## Phase 2 — ARM32 toolchain bootstrap
+Implemented and CI-verified. The workflow now locates the preinstalled Android NDK on GitHub Actions instead of invoking the deprecated SDK `tools` package.
 
-Bootstrap files added:
-- `native/arm32-host/build.sh`: compiles the existing host JNI helper and `dhdrun` source for `armv7a-linux-androideabi26`, then checks ELF32/ARM headers.
-- `.github/workflows/arm32-host-bootstrap.yml`: builds the two bootstrap outputs on GitHub Actions and uploads them as an artifact.
+## Phase 3 — Source-backed host port
+The following components were compiled for `armv7a-linux-androideabi26`:
+- `libaemuhost.so` — JNI helper
+- `libdhdrun_kk.so` — launcher helper
+- `libdhdslot.so` — slot process launcher
+- `libaemugl.so` — host GLES renderer
 
-This is deliberately a bootstrap, not a complete host toolchain port. The repository does not yet provide a proven ARMv7 build path for the QEMU user emulator, legacy binder daemon, or GL server/bridge host processes. Those are still required before the legacy runtime can boot.
+CI run [47418916873](https://github.com/mmgg3yn-png/AEmulator/actions/runs/47418916873) completed successfully. Its ELF verification reported `ELF32` and `Machine: ARM` for all four outputs; artifact `arm32-host-bootstrap` was uploaded.
 
-## Phase 3 — Host ABI selection and safe startup gate
+The host ABI gate was updated so direct native ARM32 execution does not incorrectly require the QEMU translator when the user's native32 setting and AArch32 capability are both present.
 
-Added `HostAbi.kt` and wired it into normal boot and recovery startup in `GuestVm.kt`.
+## What is still missing
+Phases 1–3 are **not complete as a bootable engine port**:
+- This checkout contains no source/build recipe for the legacy `libbinderd_kk.so`.
+- This checkout contains no source/build recipe for the standalone `libglserverd_kk.so`. The compiled `libaemugl.so` is a host renderer and is not a drop-in replacement for the standalone server protocol.
+- `libqemu_kk.so` is prebuilt-only in this checkout. Direct ARM32 execution can bypass it only when that path is genuinely usable; the fallback translator is not ported.
+- `app/build.gradle.kts` still filters to `arm64-v8a`; packaging changes are deferred until the required runtime components exist.
+- No 32-bit device boot test has been performed.
 
-Behavior:
-- A 32-bit app process rejects an ARM64 guest/runtime instead of trying to execute AArch64 binaries.
-- A 32-bit app process checks for the required legacy QEMU, binder, GL server and runner executables before boot.
-- Missing host artifacts produce a clear error instead of a misleading boot attempt.
-- 64-bit host behavior remains unchanged.
-
-## Verification status
-
-- Source edits committed to this branch.
-- ARM32 bootstrap CI has been added; its result must be checked before calling the bootstrap binaries verified.
-- No APK build was started.
-- No guest boot test was claimed.
-- Phases 1–3 are **not fully complete yet**: Phase 2/3 scaffolding is in place, but the missing ARMv7 QEMU/binder/GL host runtime prevents a working ARM32 legacy engine. The Android 10+ GSI architecture remains a separate later phase.
+No APK was built. The four verified helper libraries must not be represented as a complete emulator engine.
