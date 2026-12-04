@@ -66,8 +66,9 @@ int main(int argc, char **argv) {
         fprintf(stderr, "server did not receive transaction\n"); return 1;
     }
     struct d_hdr *in = (struct d_hdr *)packet;
+    size_t in_data = sizeof(*in) + in->br_size;
     if (!(in->flags & F_TXN) || in->cmd != BR_TRANSACTION || in->code != 0x51u ||
-        n < sizeof(*in) + 4 || memcmp(packet + sizeof(*in), "PING", 4)) {
+        n < in_data + 4 || memcmp(packet + in_data, "PING", 4)) {
         fprintf(stderr, "invalid incoming transaction (flags=%u cmd=%x code=%x size=%zu)\n",
                 in->flags, in->cmd, in->code, n); return 1;
     }
@@ -77,8 +78,9 @@ int main(int argc, char **argv) {
         fprintf(stderr, "client did not receive reply\n"); return 1;
     }
     struct d_hdr *out = (struct d_hdr *)packet;
+    size_t out_data = sizeof(*out) + out->br_size;
     if (!(out->flags & F_TXN) || out->cmd != BR_REPLY || out->code != 0x51u ||
-        n < sizeof(*out) + 4 || memcmp(packet + sizeof(*out), "PONG", 4)) {
+        n < out_data + 4 || memcmp(packet + out_data, "PONG", 4)) {
         fprintf(stderr, "invalid reply (flags=%u cmd=%x code=%x size=%zu)\n",
                 out->flags, out->cmd, out->code, n); return 1;
     }
